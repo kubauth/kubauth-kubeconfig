@@ -1,0 +1,25 @@
+{{- if .Values.server.tls }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ include "kubauth-kit.server.certificateName" . }}
+  labels:
+    {{- include "kubauth-kit.labels" . | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  dnsNames:
+    - {{ include "kubauth-kit.server.serviceName" . }}
+    - {{ include "kubauth-kit.server.serviceName" . }}.{{ .Release.Namespace }}.svc
+    - localhost
+  {{- if .Values.ingress.enabled }}
+    - {{ required "'ingress.host' must be defined if ingress is enabled" .Values.ingress.host }}
+  {{- end }}
+  secretName: {{ include "kubauth-kit.server.certificateSecretName" . }}
+  issuerRef:
+    kind: {{ required ".Values.server.issuerKind is not defined while tls: true" .Values.server.issuerKind }}
+    name: {{ required ".Values.server.certificateIssuer  is not defined while tls: true" .Values.server.certificateIssuer }}
+{{- end }}

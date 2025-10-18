@@ -1,0 +1,19 @@
+
+
+{{ range $name, $kubeconfig :=  .Values.kubeconfigs }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  namespace: {{  $.Release.Namespace }}
+  labels:
+    {{- include "kubauth-kit.labels" $ | nindent 4 }}
+  {{- with $.Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+data:
+  kubeconfig.yaml: |
+    {{- toYaml $kubeconfig | nindent 4 }}
+{{ end }}

@@ -1,0 +1,81 @@
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kubauth-kit.deploymentName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kubauth-kit.labels" . | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "kubauth-kit.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "kubauth-kit.labels" . | nindent 8 }}
+        {{- include "kubauth-kit.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.image.pullSecrets }}
+      imagePullSecrets:
+        {{ toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: main
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - server
+            - --logMode={{ .Values.logger.mode}}
+            - --logLevel={{ .Values.logger.level }}
+            - --tls={{ .Values.server.tls }}
+            - --dumpExchanges={{ .Values.server.dumpExchanges }}
+            - --bindAddr={{ .Values.server.bindAddr }}
+            - --bindPort={{ .Values.server.bindPort }}
+            - --certDir=/cert/server
+            - --certName={{ .Values.server.certName }}
+            - --keyName={{ .Values.server.keyName }}
+          {{-  range .Values.additionalArgs }}
+            - {{ . }}
+          {{- end }}
+          env:
+          {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 4 }}
+          {{- end }}
+          ports:
+            - containerPort: {{ .Values.server.bindPort }}
+              name: server
+              protocol: TCP
+          {{- with .Values.resources }}
+          resources:
+          {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.server.tls }}
+            - mountPath: /cert/server
+              name: cert-server
+              readOnly: true
+            {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      serviceAccountName: {{ include "kubauth-kit.serviceAccountName" . }}
+      terminationGracePeriodSeconds: 10
+      volumes:
+        {{- if .Values.server.tls }}
+        - name: cert-server
+          secret:
+            defaultMode: 420
+            secretName: {{ include "kubauth-kit.server.certificateSecretName" . }}
+        {{- end }}

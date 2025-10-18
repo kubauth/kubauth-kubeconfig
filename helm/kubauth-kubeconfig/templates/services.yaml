@@ -1,0 +1,21 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kubauth-kit.server.serviceName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kubauth-kit.labels" . | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ports:
+    - port: 443
+      protocol: TCP
+      targetPort:  {{ .Values.server.bindPort }}
+  selector:
+    {{- include "kubauth-kit.selectorLabels" . | nindent 6 }}
+
+

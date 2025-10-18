@@ -1,0 +1,113 @@
+#    Copyright 2025 Kubotal
+#
+#    Licensed under the Apache License, Version 2.0 (the "License");
+#    you may not use this file except in compliance with the License.
+#    You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+#    Unless required by applicable law or agreed to in writing, software
+#    distributed under the License is distributed on an "AS IS" BASIS,
+#    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#    See the License for the specific language governing permissions and
+#    limitations under the License.
+
+
+replicaCount: 1
+
+logger:
+  mode: json
+  level: info
+
+
+networkPolicies:
+  # If false, no network policy will be defined at all. For system which does not support them.
+  enabled: false
+
+kubeconfigs:
+  default:
+    description: Default OIDC client configuration
+    cluster:
+      apiServerURL: # TBD
+      rootCaData:
+      insecureSkipVerify: false
+    context:
+      name: oidc  # Suggestion: Override with oidc-<clusterName>
+      namespace:
+    oidc:
+      issuerURL: # TBD
+      issuerCaData: # If not set, will be fulfilled with secret below
+      issuerCaSecretName: certs-bundle  # If we use trust-manager (from certificate-server)
+      issuerCaName: ca.crt
+      insecureSkipVerify: false
+      clientId: k8s
+      clientSecret:
+
+
+ingress:
+  enabled: true
+  class: nginx  # Only nginx currently supported
+  host: # TBD
+
+server:
+  tls: true
+  certificateIssuer: # TBD
+  dumpExchanges: 0
+  bindAddr: 0.0.0.0
+  bindPort: 8282
+  certName: tls.crt
+  keyName: tls.key
+  issuerKind: ClusterIssuer
+
+
+# Image is same for controller and webhook
+image:
+  pullSecrets: []
+  repository: quay.io/kubauth/exec/kubauth-kubeconfig
+  # -- Overrides the image tag whose default is the chart appVersion.
+  tag:
+  pullPolicy: IfNotPresent
+
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 1024Mi
+  requests:
+    cpu: 100m
+    memory: 512Mi
+
+# Security Context for container
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - "ALL"
+
+# -- Security Context for the whole pod
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+additionalArgs: {}
+
+extraEnv: {}
+
+# -- Annotations to be added to the pod
+podAnnotations: {}
+# -- Annotations to be added to all other resources
+commonAnnotations: {}
+
+
+# Name overriding. Empty values should be OK.
+baseNameOverride:
+deploymentName:
+serviceAccountName:
+roleName:
+ingressName:
+ingressNetworkPolicyName:
+serverCertificateName:
+serverCertificateSecretName:
+serverServiceName:
