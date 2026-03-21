@@ -272,6 +272,12 @@ func setDefaultValues(config *proto.KubeconfigConfig, clientset kubernetes.Inter
 		}
 	}
 
+	// ENV variable override potential config one.
+	clientSecret := os.Getenv("KUBECONFIG_CLIENT_SECRET")
+	if clientSecret != "" {
+		config.Oidc.ClientSecret = clientSecret
+	}
+
 	// Validate HTTPS issuer URL requires CA data
 	if strings.HasPrefix(config.Oidc.IssuerURL, "https://") && config.Oidc.IssuerCaData == "" {
 		return fmt.Errorf("issuer URL uses HTTPS but no CA certificate data is available")

@@ -20,6 +20,14 @@ logger:
   level: info
 
 
+# Setup toleration and node selector to run inside control plane
+deployInControlPlane: true
+# NodeSelector for the pod to be installed (Ignored if deployInControlPlane: true)
+nodeSelector: {}
+# -- Tolerations for the pod to be installed (Ignored if deployInControlPlane: true)
+tolerations: []
+
+
 networkPolicies:
   # If false, no network policy will be defined at all. For system which does not support them.
   enabled: false
