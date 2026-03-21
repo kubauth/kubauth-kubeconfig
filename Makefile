@@ -12,8 +12,8 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 
-APP_VERSION ?= 0.2.0-snapshot
-HELM_KUBAUTH_KUBECONFIG_VERSION ?= 0.2.0-snapshot
+APP_VERSION ?= 0.2.0
+HELM_KUBAUTH_KUBECONFIG_VERSION ?= 0.2.0
 
 DOCKER_TAG=${APP_VERSION}
 
