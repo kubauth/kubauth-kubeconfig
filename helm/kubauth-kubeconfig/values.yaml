@@ -54,8 +54,10 @@ kubeconfigs:
 
 ingress:
   enabled: true
-  class: nginx  # Only nginx currently supported
+  class: nginx  # Only nginx or haproxy currently supported
   host: # TBD
+  passthrough: true
+  annotations:
 
 server:
   tls: true
